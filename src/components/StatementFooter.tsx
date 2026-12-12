@@ -1,4 +1,5 @@
 import React from 'react';
+import { BUSINESS } from '../data/business';
 import { Icons8Icon } from './Icons8Icon';
 
 export const StatementFooter: React.FC = () => {
@@ -19,7 +20,7 @@ export const StatementFooter: React.FC = () => {
           <div>
             <div className="flex items-center gap-2.5 mb-3">
               <span className="font-display text-3xl tracking-tight text-[#FAF4EC]">
-                LA OLLA.
+                {BUSINESS.shortName}
               </span>
             </div>
             <p className="text-sm text-[#FAF4EC]/80 leading-relaxed max-w-xs">
@@ -62,23 +63,26 @@ export const StatementFooter: React.FC = () => {
             </h3>
             <ul className="space-y-2.5 text-sm font-semibold">
               <li>
-                <a href="tel:+9609893949" className="inline-flex items-center gap-2 hover:underline">
+                <a
+                  href={BUSINESS.phoneHref}
+                  className="inline-flex items-center gap-2 hover:underline"
+                >
                   <Icons8Icon name="phone" color="FAF4EC" size={16} />
-                  <span className="tabular-nums">+960 989-3949</span>
+                  <span className="tabular-nums">{BUSINESS.phoneDisplay}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href="mailto:laolla.kanditheemu@gmail.com"
+                  href={`mailto:${BUSINESS.email}`}
                   className="inline-flex items-center gap-2 hover:underline break-all"
                 >
                   <Icons8Icon name="mail" color="FAF4EC" size={16} />
-                  <span>laolla.kanditheemu@gmail.com</span>
+                  <span>{BUSINESS.email}</span>
                 </a>
               </li>
               <li className="inline-flex items-start gap-2 text-[#FAF4EC]/85">
                 <Icons8Icon name="marker" color="FAF4EC" size={16} className="mt-0.5" />
-                <span>Al Khatheeb Alifulhu Magu, Kanditheemu 03010</span>
+                <span>{BUSINESS.addressFull}</span>
               </li>
             </ul>
           </div>
@@ -87,24 +91,24 @@ export const StatementFooter: React.FC = () => {
             <h3 className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#FAF4EC]/65 mb-4">
               Opening Hours
             </h3>
-            <p className="text-sm font-bold mb-1">Monday – Sunday</p>
-            <p className="text-sm text-[#FAF4EC]/85 mb-5">7:00 AM – 12:00 AM</p>
+            <p className="text-sm font-bold mb-1">{BUSINESS.hoursDays}</p>
+            <p className="text-sm text-[#FAF4EC]/85 mb-5">{BUSINESS.hoursTime}</p>
 
             <div className="flex flex-wrap items-center gap-2.5">
               <a
-                href="https://www.instagram.com/la_olla_bistro?cnvx=MWdoODh1ODR5ZW41dQ=="
+                href={BUSINESS.instagramUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FAF4EC] text-[#160C09] hover:bg-white text-xs font-extrabold transition-colors"
               >
                 <Icons8Icon name="instagram" color="160C09" size={16} />
-                <span>@la_olla_bistro</span>
+                <span>{BUSINESS.instagramHandle}</span>
               </a>
 
               <a
-                href="https://www.facebook.com/people/La-Olla-Bistro/100083517364668/?mibextid=LQQJ4d"
+                href={BUSINESS.facebookUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FAF4EC]/15 hover:bg-[#FAF4EC]/25 text-xs font-extrabold transition-colors"
               >
                 <Icons8Icon name="facebook" color="FAF4EC" size={16} />
@@ -115,7 +119,7 @@ export const StatementFooter: React.FC = () => {
         </div>
 
         <div className="mt-12 pt-6 border-t border-[#FAF4EC]/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#FAF4EC]/65 font-medium">
-          <p>© {new Date().getFullYear()} La Olla Bistro · Kanditheemu, Shaviyani Atoll.</p>
+          <p>© {new Date().getFullYear()} {BUSINESS.name} · Kanditheemu, Shaviyani Atoll.</p>
           <p>Dine-In · Takeaway · Card &amp; NFC Accepted</p>
         </div>
       </div>

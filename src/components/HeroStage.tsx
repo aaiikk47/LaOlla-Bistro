@@ -129,9 +129,26 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
     }
   }, [activeIndex, isMobile, scrollToSlideBucket]);
 
-  // Keyboard arrow navigation
+  // Keyboard arrow navigation (ignores inputs and when hero is scrolled out of view)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const el = containerRef.current;
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < window.innerHeight * 0.35 || rect.top > window.innerHeight * 0.65) {
+          return;
+        }
+      }
       if (e.key === 'ArrowRight') nextSlide();
       if (e.key === 'ArrowLeft') prevSlide();
     };
@@ -323,8 +340,8 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
                       onClick={() => onQuickOrder(slide.menuId)}
                       className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#FAF4EC] text-[#160C09] text-xs sm:text-sm font-extrabold shadow-lg active:scale-[0.97] transition-transform cursor-pointer whitespace-nowrap"
                     >
+                      <Icons8Icon name="shopping-bag" color="160C09" size={14} />
                       <span>Order Now</span>
-                      <Icons8Icon name="external-link" color="160C09" size={14} />
                     </button>
                     <a
                       href="#menu"
@@ -416,13 +433,8 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
                   onClick={() => onQuickOrder(slide.menuId)}
                   className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#FAF4EC] text-[#160C09] text-sm font-extrabold tracking-wide shadow-[0_14px_30px_rgba(10,4,2,0.32)] hover:bg-white transition-transform duration-150 active:scale-[0.97] cursor-pointer"
                 >
+                  <Icons8Icon name="shopping-bag" color="160C09" size={16} />
                   <span>Add To Order</span>
-                  <Icons8Icon
-                    name="external-link"
-                    color="160C09"
-                    size={16}
-                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
                 </button>
 
                 <p className="mt-4 text-xs text-[#FAF4EC]/70 font-medium">

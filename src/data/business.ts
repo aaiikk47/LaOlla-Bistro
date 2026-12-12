@@ -1,0 +1,18 @@
+export const BUSINESS = {
+  name: 'La Olla Bistro',
+  shortName: 'LA OLLA.',
+  phoneDisplay: '+960 989-3949',
+  phoneShort: '989-3949',
+  phoneHref: 'tel:+9609893949',
+  whatsappNumber: '9609893949',
+  email: 'laolla.kanditheemu@gmail.com',
+  addressShort: 'Main Street, Kanditheemu',
+  addressFull: 'Al Khatheeb Alifulhu Magu, Kanditheemu 03010',
+  hoursShort: 'Daily · 7:00 AM – 12:00 AM',
+  hoursDays: 'Monday – Sunday',
+  hoursTime: '7:00 AM – 12:00 AM',
+  mapsUrl: 'https://www.google.com/maps/search/La+Olla+Bistro+Kanditheemu+Maldives',
+  instagramHandle: '@la_olla_bistro',
+  instagramUrl: 'https://www.instagram.com/la_olla_bistro?cnvx=MWdoODh1ODR5ZW41dQ==',
+  facebookUrl: 'https://www.facebook.com/people/La-Olla-Bistro/100083517364668/?mibextid=LQQJ4d',
+} as const;

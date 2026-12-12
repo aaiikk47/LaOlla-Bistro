@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { BUSINESS } from '../data/business';
 import { Icons8Icon } from './Icons8Icon';
 
 interface NavbarProps {
@@ -18,12 +19,19 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
+    if (!sidebarOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSidebarOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [sidebarOpen]);
 
   return (
     <>
@@ -49,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
               <span className="inline-flex h-7 w-7 sm:h-8 sm:w-8 rounded-full overflow-hidden ring-1 ring-[#FAF4EC]/30 shadow-sm shrink-0">
                 <img
                   src="/images/brand/logo-terracotta.jpg"
-                  alt="La Olla Bistro"
+                  alt={BUSINESS.name}
                   className="w-full h-full object-cover"
                 />
               </span>
@@ -78,11 +86,11 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
           {/* Right CTA Pill */}
           <div className="pointer-events-auto flex items-center gap-2 shrink-0 whitespace-nowrap">
             <a
-              href="tel:+9609893949"
+              href={BUSINESS.phoneHref}
               className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#160C09]/65 backdrop-blur-md border border-[#FAF4EC]/20 text-xs font-bold text-[#FAF4EC] hover:bg-[#160C09]/80 transition-colors active:scale-[0.97] whitespace-nowrap"
             >
               <Icons8Icon name="phone" color="FAF4EC" size={14} />
-              <span className="tabular-nums">989-3949</span>
+              <span className="tabular-nums">{BUSINESS.phoneShort}</span>
             </a>
 
             <button
@@ -116,11 +124,13 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
             />
 
             <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile Navigation"
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              aria-label="Mobile Navigation"
               className="fixed top-0 left-0 bottom-0 z-50 w-[82vw] max-w-[320px] bg-[#160C09] text-[#FAF4EC] border-r border-[#FAF4EC]/12 shadow-2xl flex flex-col justify-between md:hidden"
             >
               {/* Top Header */}
@@ -129,7 +139,7 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
                   <span className="inline-flex h-8 w-8 rounded-full overflow-hidden ring-1 ring-[#FAF4EC]/30 shrink-0">
                     <img
                       src="/images/brand/logo-terracotta.jpg"
-                      alt="La Olla Bistro"
+                      alt={BUSINESS.name}
                       className="w-full h-full object-cover"
                     />
                   </span>
@@ -142,7 +152,7 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
                   type="button"
                   onClick={() => setSidebarOpen(false)}
                   aria-label="Close navigation menu"
-                  className="w-9 h-9 rounded-full bg-[#FAF4EC]/10 hover:bg-[#FAF4EC]/20 flex items-center justify-center active:scale-[0.95] cursor-pointer"
+                  className="w-11 h-11 rounded-full bg-[#FAF4EC]/10 hover:bg-[#FAF4EC]/20 flex items-center justify-center active:scale-[0.95] cursor-pointer"
                 >
                   <Icons8Icon name="close" color="FAF4EC" size={16} />
                 </button>
@@ -177,27 +187,27 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
                 <div className="space-y-1.5 text-xs text-[#FAF4EC]/75 mb-3">
                   <p className="flex items-center gap-2 font-semibold">
                     <Icons8Icon name="clock" color="A8D5AC" size={14} />
-                    <span>Daily · 7:00 AM – 12:00 AM</span>
+                    <span>{BUSINESS.hoursShort}</span>
                   </p>
                   <p className="flex items-center gap-2 font-semibold">
                     <Icons8Icon name="marker" color="A8D5AC" size={14} />
-                    <span>Main Street, Kanditheemu</span>
+                    <span>{BUSINESS.addressShort}</span>
                   </p>
                   <a
-                    href="https://www.instagram.com/la_olla_bistro?cnvx=MWdoODh1ODR5ZW41dQ=="
+                    href={BUSINESS.instagramUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="flex items-center gap-2 font-semibold hover:text-[#FAF4EC] transition-colors"
                   >
                     <Icons8Icon name="instagram" color="A8D5AC" size={14} />
-                    <span>@la_olla_bistro</span>
+                    <span>{BUSINESS.instagramHandle}</span>
                   </a>
                 </div>
 
                 <a
-                  href="https://wa.me/9609893949"
+                  href={`https://wa.me/${BUSINESS.whatsappNumber}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#3D6341] text-[#FAF4EC] text-xs font-extrabold active:scale-[0.98] transition-transform"
                 >
                   <Icons8Icon name="whatsapp" color="FAF4EC" size={16} />
@@ -205,11 +215,11 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
                 </a>
 
                 <a
-                  href="tel:+9609893949"
+                  href={BUSINESS.phoneHref}
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#FAF4EC]/10 border border-[#FAF4EC]/20 text-[#FAF4EC] text-xs font-extrabold active:scale-[0.98] transition-transform"
                 >
                   <Icons8Icon name="phone" color="FAF4EC" size={14} />
-                  <span className="tabular-nums">Call +960 989-3949</span>
+                  <span className="tabular-nums">Call {BUSINESS.phoneDisplay}</span>
                 </a>
               </div>
             </motion.aside>

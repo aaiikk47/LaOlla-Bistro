@@ -65,7 +65,7 @@ export const KineticStatementBand: React.FC = () => {
             src="/images/hero/hero-drinks-duo.webp"
             alt="Skyblue Mojito & Ferero Shake"
             style={{ x: drinksX, y: drinksY, rotate: drinksRotate }}
-            className="absolute left-[2%] sm:left-[6%] bottom-[12%] w-32 sm:w-44 lg:w-56 object-contain dish-shadow pointer-events-none z-20"
+            className="absolute left-[1%] sm:left-[3%] bottom-[6%] w-28 sm:w-40 lg:w-48 object-contain dish-shadow pointer-events-none z-20"
           />
 
           <motion.img
@@ -113,13 +113,13 @@ export const KineticStatementBand: React.FC = () => {
           >
             <motion.h2
               style={{ x: topLineX }}
-              className="font-display text-[19vw] sm:text-[15.5vw] lg:text-[12.5rem] leading-[0.84] uppercase tracking-tight text-[#160C09] whitespace-nowrap will-change-transform"
+              className="font-display text-[16.5vw] sm:text-[15vw] lg:text-[12.5rem] leading-[0.84] uppercase tracking-tight text-[#160C09] whitespace-nowrap will-change-transform"
             >
               GOOD FOOD.
             </motion.h2>
             <motion.p
               style={{ x: bottomLineX }}
-              className="font-display text-[19vw] sm:text-[15.5vw] lg:text-[12.5rem] leading-[0.84] uppercase tracking-tight text-[#A44B2F] whitespace-nowrap will-change-transform"
+              className="font-display text-[16.5vw] sm:text-[15vw] lg:text-[12.5rem] leading-[0.84] uppercase tracking-tight text-[#A44B2F] whitespace-nowrap will-change-transform"
             >
               GOOD MOOD.
             </motion.p>
@@ -130,7 +130,7 @@ export const KineticStatementBand: React.FC = () => {
             style={{ opacity: scrollHintOpacity }}
             className="absolute bottom-7 inset-x-0 flex flex-col items-center gap-1.5 z-30 pointer-events-none"
           >
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#160C09]/60">
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#160C09]/80">
               Keep scrolling
             </span>
             <motion.span

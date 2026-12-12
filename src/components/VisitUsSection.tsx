@@ -1,11 +1,12 @@
 import React from 'react';
+import { BUSINESS } from '../data/business';
 import { Icons8Icon } from './Icons8Icon';
 
 export const VisitUsSection: React.FC = () => {
   return (
     <section
       id="visit"
-      className="relative bg-[#1E3521] text-[#FAF4EC] py-20 md:py-28 px-5 md:px-10 overflow-hidden"
+      className="relative bg-[#1E3521] text-[#FAF4EC] py-20 md:py-28 px-5 md:px-10 overflow-hidden scroll-mt-20"
     >
       <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         {/* Left: Courtyard Story & Practical Info */}
@@ -70,20 +71,20 @@ export const VisitUsSection: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-3">
             <a
-              href="https://www.google.com/maps/search/La+Olla+Bistro+Kanditheemu+Maldives"
+              href={BUSINESS.mapsUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#FAF4EC] text-[#172B19] text-sm font-extrabold shadow-lg hover:bg-white transition-transform active:scale-[0.97]"
             >
               <span>Open in Google Maps</span>
               <Icons8Icon name="external-link" color="172B19" size={16} />
             </a>
             <a
-              href="tel:+9609893949"
+              href={BUSINESS.phoneHref}
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#FAF4EC]/12 border border-[#FAF4EC]/25 text-[#FAF4EC] text-sm font-extrabold hover:bg-[#FAF4EC]/20 transition-colors active:scale-[0.97]"
             >
               <Icons8Icon name="phone" color="FAF4EC" size={16} />
-              <span className="tabular-nums">+960 989-3949</span>
+              <span className="tabular-nums">{BUSINESS.phoneDisplay}</span>
             </a>
           </div>
         </div>
@@ -94,6 +95,7 @@ export const VisitUsSection: React.FC = () => {
             <img
               src="/images/brand/signage.jpg"
               alt="La Olla Bistro warm-lit storefront signage in Kanditheemu"
+              loading="lazy"
               className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
             />
           </div>
@@ -102,6 +104,7 @@ export const VisitUsSection: React.FC = () => {
               <img
                 src="/images/brand/courtyard.jpg"
                 alt="Shaded outdoor courtyard seating at La Olla Bistro"
+                loading="lazy"
                 className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
               />
             </div>
@@ -109,6 +112,7 @@ export const VisitUsSection: React.FC = () => {
               <img
                 src="/images/brand/garden.jpg"
                 alt="Relaxed garden tables under the trees"
+                loading="lazy"
                 className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
               />
             </div>
