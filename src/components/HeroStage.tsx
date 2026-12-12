@@ -2,8 +2,6 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   motion,
   AnimatePresence,
-  useMotionValue,
-  useSpring,
   useScroll,
   useMotionValueEvent,
 } from 'motion/react';
@@ -24,10 +22,28 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
   const [autoplayResetKey, setAutoplayResetKey] = useState(0);
+  const activeIndexRef = useRef(0);
+  activeIndexRef.current = activeIndex;
   const programmaticScrollUntil = useRef<number>(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const slide = HERO_SLIDES[activeIndex];
+
+  // Preload & decode all hero dishes and garnishes once on mount so scroll transitions never jank
+  useEffect(() => {
+    const urls = new Set<string>();
+    HERO_SLIDES.forEach((s) => {
+      urls.add(s.heroImage);
+      s.garnishes.forEach((g) => urls.add(g.src));
+    });
+    urls.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
+  }, []);
 
   // Track mobile (< 768px) vs tablet/desktop (>= 768px)
   useEffect(() => {
@@ -60,18 +76,10 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
     const clamped = Math.max(0, Math.min(0.9999, latest));
     const nextIdx = Math.floor(clamped * HERO_SLIDES.length);
 
-    setActiveIndex((prev) => {
-      if (prev === nextIdx) return prev;
-      setDirection(nextIdx > prev ? 1 : -1);
-      return nextIdx;
-    });
+    if (nextIdx === activeIndexRef.current) return;
+    setDirection(nextIdx > activeIndexRef.current ? 1 : -1);
+    setActiveIndex(nextIdx);
   });
-
-  // Subtle pointer parallax for floating garnishes on desktop
-  const rawMouseX = useMotionValue(0);
-  const rawMouseY = useMotionValue(0);
-  const mouseX = useSpring(rawMouseX, { stiffness: 120, damping: 24 });
-  const mouseY = useSpring(rawMouseY, { stiffness: 120, damping: 24 });
 
   const scrollToSlideBucket = useCallback(
     (targetIndex: number) => {
@@ -95,8 +103,8 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
   const goToSlide = useCallback(
     (nextIndex: number) => {
       const normalized = (nextIndex + HERO_SLIDES.length) % HERO_SLIDES.length;
-      if (normalized === activeIndex) return;
-      setDirection(normalized > activeIndex ? 1 : -1);
+      if (normalized === activeIndexRef.current) return;
+      setDirection(normalized > activeIndexRef.current ? 1 : -1);
       setActiveIndex(normalized);
       if (isMobile) {
         setAutoplayResetKey((k) => k + 1);
@@ -104,11 +112,11 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
         scrollToSlideBucket(normalized);
       }
     },
-    [activeIndex, isMobile, scrollToSlideBucket]
+    [isMobile, scrollToSlideBucket]
   );
 
   const nextSlide = useCallback(() => {
-    const next = (activeIndex + 1) % HERO_SLIDES.length;
+    const next = (activeIndexRef.current + 1) % HERO_SLIDES.length;
     setDirection(1);
     setActiveIndex(next);
     if (isMobile) {
@@ -116,10 +124,10 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
     } else {
       scrollToSlideBucket(next);
     }
-  }, [activeIndex, isMobile, scrollToSlideBucket]);
+  }, [isMobile, scrollToSlideBucket]);
 
   const prevSlide = useCallback(() => {
-    const prev = (activeIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+    const prev = (activeIndexRef.current - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
     setDirection(-1);
     setActiveIndex(prev);
     if (isMobile) {
@@ -127,7 +135,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
     } else {
       scrollToSlideBucket(prev);
     }
-  }, [activeIndex, isMobile, scrollToSlideBucket]);
+  }, [isMobile, scrollToSlideBucket]);
 
   // Keyboard arrow navigation (ignores inputs and when hero is scrolled out of view)
   useEffect(() => {
@@ -155,14 +163,6 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [nextSlide, prevSlide]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    rawMouseX.set(nx * 24);
-    rawMouseY.set(ny * 20);
-  };
 
   // Clean horizontal swipe for mobile manual switching (never interferes with vertical scrolling)
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -195,92 +195,72 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
       className="relative h-[100svh] md:h-[250svh] w-full select-none"
     >
       <div
-        onMouseMove={handleMouseMove}
+        style={{ contain: 'layout paint' }}
         className="md:sticky md:top-0 h-[100svh] min-h-[560px] max-h-[100svh] w-full overflow-hidden flex flex-col justify-between relative"
       >
-        {/* Dynamic Flavor-Matched Full-Bleed Background */}
-        <AnimatePresence mode="sync" initial={false}>
-          <motion.div
-            key={slide.id + '-bg'}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
-            className="absolute inset-0 z-0"
-            style={{ background: slide.bgGradient }}
+        {/* Pre-mounted Flavor-Matched Backgrounds (Pure GPU opacity switch, zero DOM mount/unmount) */}
+        {HERO_SLIDES.map((s, idx) => (
+          <div
+            key={s.id + '-bg'}
+            aria-hidden="true"
+            className="absolute inset-0 z-0 transition-opacity duration-300 ease-out pointer-events-none"
+            style={{
+              background: s.bgGradient,
+              opacity: idx === activeIndex ? 1 : 0,
+            }}
           />
-        </AnimatePresence>
+        ))}
 
         {/* Subtle Editorial Grain & Radial Vignette */}
-        <div className="absolute inset-0 z-[1] bg-grain opacity-40 pointer-events-none" />
+        <div className="absolute inset-0 z-[1] bg-grain opacity-35 pointer-events-none" />
         <div className="absolute inset-0 z-[1] bg-[radial-gradient(circle_at_center,transparent_35%,rgba(10,4,2,0.42)_100%)] pointer-events-none" />
 
         {/* LAYER 1 (BACK): Giant Low-Opacity Condensed Watermark Typography */}
         <div className="absolute inset-0 z-[2] flex items-center justify-center pointer-events-none overflow-hidden">
-          <AnimatePresence mode="sync" initial={false} custom={direction}>
-            <motion.span
-              key={slide.id + '-watermark'}
-              custom={direction}
-              initial={{ opacity: 0, x: direction * 150, scale: 0.9 }}
-              animate={{ opacity: 0.14, x: 0, scale: 1 }}
-              exit={{
-                opacity: 0,
-                x: -direction * 150,
-                scale: 1.06,
-                transition: { duration: 0.16, ease: 'easeIn' },
-              }}
-              transition={{ type: 'spring', stiffness: 360, damping: 28, mass: 0.65 }}
-              className="absolute font-display text-[32vw] md:text-[24vw] leading-none uppercase text-[#FAF4EC] whitespace-nowrap tracking-tight"
-            >
-              {slide.watermark}
-            </motion.span>
-          </AnimatePresence>
+          <motion.span
+            key={slide.id + '-watermark'}
+            initial={{ opacity: 0, x: direction * 90 }}
+            animate={{ opacity: 0.14, x: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="font-display text-[32vw] md:text-[24vw] leading-none uppercase text-[#FAF4EC] whitespace-nowrap tracking-tight will-change-transform"
+          >
+            {slide.watermark}
+          </motion.span>
         </div>
 
-        {/* LAYER 3 (FRONT-AROUND): Floating Parallax Cutout Garnishes */}
+        {/* LAYER 3 (FRONT-AROUND): Floating Cutout Garnishes (Lightweight GPU transform, no mouse spring loop) */}
         <div className="absolute inset-0 z-[6] pointer-events-none overflow-hidden">
-          <AnimatePresence mode="sync" initial={false}>
-            <motion.div
-              key={slide.id + '-garnishes'}
-              className="absolute inset-0 w-full h-full"
-              style={{ x: mouseX, y: mouseY }}
-            >
-              {slide.garnishes.map((g, idx) => (
-                <motion.img
-                  key={slide.id + '-g-' + idx}
-                  src={g.src}
-                  alt={g.alt}
-                  initial={{
-                    opacity: 0,
-                    x: -g.initialX * 1.1,
-                    y: -g.initialY * 0.9,
-                    scale: 0.45,
-                    rotate: g.rotate - direction * 35,
-                  }}
-                  animate={{
-                    opacity: 0.96,
-                    x: 0,
-                    y: 0,
-                    scale: 1,
-                    rotate: g.rotate,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.5,
-                    transition: { duration: 0.12, ease: 'easeIn' },
-                  }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 380,
-                    damping: 22,
-                    mass: 0.6,
-                    delay: idx * 0.02,
-                  }}
-                  className={`absolute object-contain garnish-shadow ${g.className}`}
-                />
-              ))}
-            </motion.div>
-          </AnimatePresence>
+          <div key={slide.id + '-garnishes'} className="absolute inset-0 w-full h-full">
+            {slide.garnishes.map((g, idx) => (
+              <motion.img
+                key={slide.id + '-g-' + idx}
+                src={g.src}
+                alt={g.alt}
+                initial={{
+                  opacity: 0,
+                  x: -g.initialX * 0.85,
+                  y: -g.initialY * 0.7,
+                  scale: 0.6,
+                  rotate: g.rotate - direction * 24,
+                }}
+                animate={{
+                  opacity: 0.96,
+                  x: 0,
+                  y: 0,
+                  scale: 1,
+                  rotate: g.rotate,
+                }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 340,
+                  damping: 24,
+                  mass: 0.55,
+                  delay: idx * 0.015,
+                }}
+                className={`absolute object-contain garnish-shadow will-change-transform ${g.className}`}
+              />
+            ))}
+          </div>
         </div>
 
         {/* MAIN 3-COLUMN HUD STAGE */}
@@ -289,107 +269,102 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
           onTouchEnd={handleTouchEnd}
           className="relative z-10 flex-1 min-h-0 w-full max-w-[1440px] mx-auto px-5 md:px-10 pt-16 sm:pt-20 lg:pt-24 pb-2 md:pb-4 grid grid-cols-1 lg:grid-cols-12 items-center gap-2 sm:gap-4"
         >
-          {/* LEFT COLUMN: Eyebrow, Dish Pill, Giant Condensed Headline, Description */}
+          {/* LEFT COLUMN: Eyebrow, Dish Pill, Giant Condensed Headline, Description (Zero popLayout reflow) */}
           <div className="lg:col-span-4 order-2 lg:order-1 relative flex flex-col items-start text-left">
-            <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-              <motion.div
-                key={slide.id + '-left'}
-                initial={{ opacity: 0, y: 24, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{
-                  opacity: 0,
-                  y: -18,
-                  transition: { duration: 0.12, ease: 'easeIn' },
-                }}
-                transition={{ type: 'spring', stiffness: 400, damping: 28, mass: 0.65 }}
-                className="flex flex-col items-start w-full"
-              >
-                <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#FAF4EC]/85 mb-2">
-                  <span>{slide.eyebrow}</span>
+            <motion.div
+              key={slide.id + '-left'}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-start w-full will-change-transform"
+            >
+              <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#FAF4EC]/85 mb-2">
+                <span>{slide.eyebrow}</span>
+              </div>
+
+              <span className="inline-block px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#160C09]/40 border border-[#FAF4EC]/20 text-[11px] sm:text-xs md:text-sm font-bold text-[#FAF4EC] mb-2.5 sm:mb-3.5">
+                {slide.pillName}
+              </span>
+
+              <h1 className="font-display text-[clamp(2.3rem,8.5vw,3.4rem)] lg:text-6xl xl:text-[4.65rem] leading-[0.88] uppercase text-[#FAF4EC] drop-shadow-[0_4px_14px_rgba(10,4,2,0.28)] mb-2 sm:mb-3.5">
+                {slide.headline.map((line, i) => (
+                  <span key={i} className="block">
+                    {line}
+                  </span>
+                ))}
+              </h1>
+
+              <p className="text-xs sm:text-sm md:text-[15px] leading-snug sm:leading-relaxed text-[#FAF4EC]/85 max-w-[34ch] font-medium line-clamp-2 sm:line-clamp-3">
+                {slide.description}
+              </p>
+
+              {/* Mobile & Tablet Price + Order / Menu CTA Row */}
+              <div className="flex lg:hidden items-center justify-between sm:justify-start gap-3 mt-3.5 sm:mt-4 w-full sm:w-auto">
+                <div className="flex items-baseline gap-1 shrink-0">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#FAF4EC]/75">
+                    MVR
+                  </span>
+                  <span className="font-display text-4xl sm:text-5xl text-[#FAF4EC] tabular-nums leading-none">
+                    {slide.price}
+                  </span>
                 </div>
-
-                <span className="inline-block px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#160C09]/35 border border-[#FAF4EC]/20 backdrop-blur-sm text-[11px] sm:text-xs md:text-sm font-bold text-[#FAF4EC] mb-2.5 sm:mb-3.5">
-                  {slide.pillName}
-                </span>
-
-                <h1 className="font-display text-[clamp(2.3rem,8.5vw,3.4rem)] lg:text-6xl xl:text-[4.65rem] leading-[0.88] uppercase text-[#FAF4EC] drop-shadow-[0_6px_22px_rgba(10,4,2,0.3)] mb-2 sm:mb-3.5">
-                  {slide.headline.map((line, i) => (
-                    <span key={i} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </h1>
-
-                <p className="text-xs sm:text-sm md:text-[15px] leading-snug sm:leading-relaxed text-[#FAF4EC]/85 max-w-[34ch] font-medium line-clamp-2 sm:line-clamp-3">
-                  {slide.description}
-                </p>
-
-                {/* Mobile & Tablet Price + Order / Menu CTA Row */}
-                <div className="flex lg:hidden items-center justify-between sm:justify-start gap-3 mt-3.5 sm:mt-4 w-full sm:w-auto">
-                  <div className="flex items-baseline gap-1 shrink-0">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#FAF4EC]/75">
-                      MVR
-                    </span>
-                    <span className="font-display text-4xl sm:text-5xl text-[#FAF4EC] tabular-nums leading-none">
-                      {slide.price}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onQuickOrder(slide.menuId)}
-                      className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#FAF4EC] text-[#160C09] text-xs sm:text-sm font-extrabold shadow-lg active:scale-[0.97] transition-transform cursor-pointer whitespace-nowrap"
-                    >
-                      <Icons8Icon name="shopping-bag" color="160C09" size={14} />
-                      <span>Order Now</span>
-                    </button>
-                    <a
-                      href="#menu"
-                      className="inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-[#160C09]/35 border border-[#FAF4EC]/30 text-[#FAF4EC] text-xs sm:text-sm font-extrabold hover:bg-[#160C09]/55 active:scale-[0.97] transition-colors whitespace-nowrap"
-                    >
-                      Menu
-                    </a>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onQuickOrder(slide.menuId)}
+                    className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#FAF4EC] text-[#160C09] text-xs sm:text-sm font-extrabold shadow-lg active:scale-[0.97] transition-transform cursor-pointer whitespace-nowrap"
+                  >
+                    <Icons8Icon name="shopping-bag" color="160C09" size={14} />
+                    <span>Order Now</span>
+                  </button>
+                  <a
+                    href="#menu"
+                    className="inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-[#160C09]/35 border border-[#FAF4EC]/30 text-[#FAF4EC] text-xs sm:text-sm font-extrabold hover:bg-[#160C09]/55 active:scale-[0.97] transition-colors whitespace-nowrap"
+                  >
+                    Menu
+                  </a>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+              </div>
+            </motion.div>
           </div>
 
-          {/* CENTER COLUMN (LAYER 2): Hero Transparent WebP Dish Cutout */}
+          {/* CENTER COLUMN (LAYER 2): Hero Transparent WebP Dish Cutout (Single GPU AnimatePresence) */}
           <div className="lg:col-span-5 order-1 lg:order-2 relative flex items-center justify-center h-[28svh] sm:h-[34svh] lg:h-[56svh] min-h-[175px]">
+            {/* Lightweight GPU-free radial contact shadow beneath dish */}
+            <div
+              aria-hidden="true"
+              className="absolute bottom-[4%] w-[62%] h-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(10,4,2,0.5)_0%,transparent_72%)] pointer-events-none"
+            />
             <AnimatePresence mode="sync" initial={false} custom={direction}>
               <motion.div
                 key={slide.id + '-dish'}
                 custom={direction}
                 initial={{
                   opacity: 0,
-                  scale: 0.72,
-                  x: direction * 150,
-                  y: 22,
-                  rotate: direction * 18,
+                  scale: 0.78,
+                  x: direction * 120,
+                  rotate: direction * 14,
                 }}
                 animate={{
                   opacity: 1,
                   scale: 1,
                   x: 0,
-                  y: 0,
                   rotate: 0,
                 }}
                 exit={{
                   opacity: 0,
-                  scale: 0.75,
-                  x: -direction * 150,
-                  y: -20,
-                  rotate: -direction * 16,
+                  scale: 0.82,
+                  x: -direction * 120,
+                  rotate: -direction * 12,
                   transition: { duration: 0.14, ease: 'easeIn' },
                 }}
                 transition={{
                   type: 'spring',
-                  stiffness: 400,
-                  damping: 23,
-                  mass: 0.65,
+                  stiffness: 380,
+                  damping: 25,
+                  mass: 0.6,
                 }}
-                className="absolute inset-0 flex items-center justify-center w-full h-full"
+                className="absolute inset-0 flex items-center justify-center w-full h-full will-change-transform"
               >
                 <img
                   src={slide.heroImage}
@@ -401,47 +376,40 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
             </AnimatePresence>
           </div>
 
-          {/* RIGHT COLUMN (DESKTOP): Giant Tabular Price + Order CTA */}
+          {/* RIGHT COLUMN (DESKTOP): Giant Tabular Price + Order CTA (Zero popLayout reflow) */}
           <div className="hidden lg:flex lg:col-span-3 order-3 relative flex-col items-end text-right">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
-                key={slide.id + '-price'}
-                initial={{ opacity: 0, y: 20, scale: 0.94 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{
-                  opacity: 0,
-                  y: -16,
-                  transition: { duration: 0.12, ease: 'easeIn' },
-                }}
-                transition={{ type: 'spring', stiffness: 400, damping: 26, mass: 0.65 }}
-                className="flex flex-col items-end"
-              >
-                <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FAF4EC]/70 mb-1">
-                  Fresh To Order
+            <motion.div
+              key={slide.id + '-price'}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-end will-change-transform"
+            >
+              <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FAF4EC]/75 mb-1">
+                Fresh To Order
+              </span>
+              <div className="flex items-baseline gap-2 mb-5">
+                <span className="font-condensed text-2xl font-extrabold uppercase tracking-wider text-[#FAF4EC]/80">
+                  MVR
                 </span>
-                <div className="flex items-baseline gap-2 mb-5">
-                  <span className="font-condensed text-2xl font-extrabold uppercase tracking-wider text-[#FAF4EC]/80">
-                    MVR
-                  </span>
-                  <span className="font-display text-7xl xl:text-8xl leading-none text-[#FAF4EC] tabular-nums drop-shadow-[0_6px_18px_rgba(10,4,2,0.3)]">
-                    {slide.price}
-                  </span>
-                </div>
+                <span className="font-display text-7xl xl:text-8xl leading-none text-[#FAF4EC] tabular-nums drop-shadow-[0_4px_14px_rgba(10,4,2,0.28)]">
+                  {slide.price}
+                </span>
+              </div>
 
-                <button
-                  type="button"
-                  onClick={() => onQuickOrder(slide.menuId)}
-                  className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#FAF4EC] text-[#160C09] text-sm font-extrabold tracking-wide shadow-[0_14px_30px_rgba(10,4,2,0.32)] hover:bg-white transition-transform duration-150 active:scale-[0.97] cursor-pointer"
-                >
-                  <Icons8Icon name="shopping-bag" color="160C09" size={16} />
-                  <span>Add To Order</span>
-                </button>
+              <button
+                type="button"
+                onClick={() => onQuickOrder(slide.menuId)}
+                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#FAF4EC] text-[#160C09] text-sm font-extrabold tracking-wide shadow-[0_14px_30px_rgba(10,4,2,0.32)] hover:bg-white transition-transform duration-150 active:scale-[0.97] cursor-pointer"
+              >
+                <Icons8Icon name="shopping-bag" color="160C09" size={16} />
+                <span>Add To Order</span>
+              </button>
 
-                <p className="mt-4 text-xs text-[#FAF4EC]/70 font-medium">
-                  Card &amp; NFC accepted · Dine-in &amp; Takeaway
-                </p>
-              </motion.div>
-            </AnimatePresence>
+              <p className="mt-4 text-xs text-[#FAF4EC]/75 font-medium">
+                Card &amp; NFC accepted · Dine-in &amp; Takeaway
+              </p>
+            </motion.div>
           </div>
         </div>
 
@@ -457,10 +425,9 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
                 / 0{HERO_SLIDES.length}
               </span>
               <div className="w-12 sm:w-16 h-1 rounded-full bg-[#FAF4EC]/20 overflow-hidden ml-1">
-                <motion.div
-                  className="h-full bg-[#FAF4EC] rounded-full"
-                  animate={{ width: `${((activeIndex + 1) / HERO_SLIDES.length) * 100}%` }}
-                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                <div
+                  className="h-full bg-[#FAF4EC] rounded-full transition-[width] duration-200 ease-out"
+                  style={{ width: `${((activeIndex + 1) / HERO_SLIDES.length) * 100}%` }}
                 />
               </div>
             </div>
@@ -483,7 +450,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
           <div
             role="tablist"
             aria-label="Signature dishes"
-            className="flex items-center justify-self-center justify-center gap-2 sm:gap-3 bg-[#160C09]/40 backdrop-blur-md border border-[#FAF4EC]/15 rounded-full px-2.5 py-1.5 sm:py-2 shadow-xl max-w-full"
+            className="flex items-center justify-self-center justify-center gap-2 sm:gap-3 bg-[#160C09]/55 border border-[#FAF4EC]/15 rounded-full px-2.5 py-1.5 sm:py-2 shadow-xl max-w-full"
           >
             {HERO_SLIDES.map((item, idx) => {
               const isActive = idx === activeIndex;
@@ -503,7 +470,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
                   <img
                     src={item.heroImage}
                     alt={item.shortName}
-                    className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 object-contain drop-shadow"
+                    className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 object-contain"
                   />
                 </button>
               );

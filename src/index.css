@@ -47,25 +47,13 @@
   background-size: 24px 24px;
 }
 
-/* Mobile-safe lightweight dish & garnish shadows (prevents iOS/Android GPU OOM) */
+/* Lightweight GPU-friendly shadows (avoids expensive 30px Retina alpha-blur per frame) */
 .dish-shadow {
-  filter: drop-shadow(0 14px 16px rgba(10, 4, 2, 0.4));
-}
-
-@media (min-width: 768px) {
-  .dish-shadow {
-    filter: drop-shadow(0 26px 30px rgba(10, 4, 2, 0.48));
-  }
+  filter: drop-shadow(0 12px 14px rgba(10, 4, 2, 0.36));
 }
 
 .garnish-shadow {
-  /* No expensive blur filter on mobile GPUs; crisp shadow on desktop only */
-}
-
-@media (min-width: 768px) {
-  .garnish-shadow {
-    filter: drop-shadow(0 12px 14px rgba(10, 4, 2, 0.36));
-  }
+  filter: drop-shadow(0 6px 8px rgba(10, 4, 2, 0.28));
 }
 
 /* Hide scrollbars cleanly for horizontal pills */
