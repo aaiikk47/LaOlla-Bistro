@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "icons": {
+    "pack": "fluent-systems-regular",
+    "sizes": [16, 20, 24],
+    "color": "currentColor",
+    "items": {
+      "shopping-bag": { "id": "VksxHreSn4ck", "commonName": "shopping-bag" },
+      "phone": { "id": "Iw5aeMT37fzK", "commonName": "phone" },
+      "back": { "id": "UsUmqAyZPsEC", "commonName": "back" },
+      "forward": { "id": "AgsBKswRnV1i", "commonName": "forward" },
+      "external-link": { "id": "hUqP035cA2Bd", "commonName": "external-link" },
+      "fire": { "id": "ra7fae0rPZwz", "commonName": "fire-element" },
+      "sparkles": { "id": "YxCw7An8DYqf", "commonName": "sparkling" },
+      "star": { "id": "tAfqdu2AVpjT", "commonName": "star" },
+      "search": { "id": "XU3XKgdpT0qG", "commonName": "search" },
+      "plus": { "id": "SpuYztywr0Vl", "commonName": "plus" },
+      "minus": { "id": "DigGIRktG1KK", "commonName": "minus" },
+      "close": { "id": "1NVn5K29mOSz", "commonName": "delete-sign" },
+      "clock": { "id": "6Z5IUAh18Fuc", "commonName": "clock" },
+      "marker": { "id": "c0kUjxdWTRsk", "commonName": "marker" },
+      "credit-card": { "id": "2EUON5BlCVPi", "commonName": "credit-card-contactless" },
+      "group": { "id": "TiSjQ8FV1EaP", "commonName": "group2" },
+      "mail": { "id": "eBEo6FOQZ3v4", "commonName": "new-post" },
+      "whatsapp": { "id": "Funux8t3F8Ig", "commonName": "whatsapp" },
+      "facebook": { "id": "AtwWR4cOFS34", "commonName": "facebook-new" },
+      "instagram": { "id": "DpOQ6G5p47f0", "commonName": "instagram-new" },
+      "menu": { "id": "quuyJoZCkYni", "commonName": "menu" }
+    }
+  }
+}

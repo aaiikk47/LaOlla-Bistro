@@ -1,0 +1,108 @@
+{
+  "business_name": "La Olla Bistro",
+  "slug": "la-olla-bistro",
+  "business_types": ["food-and-beverage"],
+  "goal_mode": "website",
+  "research_date": "2026-12-07",
+  "official_links": {
+    "website": null,
+    "google_maps": "https://www.google.com/maps/search/La+Olla+Bistro+Kanditheemu+Maldives",
+    "instagram": null,
+    "facebook": "https://www.facebook.com/people/La-Olla-Bistro/100083517364668/?mibextid=LQQJ4d",
+    "other": [
+      "https://www.visitkanditheemu.com/dining/la-olla-cafe/"
+    ]
+  },
+  "metrics_snapshot": [
+    {
+      "platform": "Google Maps",
+      "rating": 4.6,
+      "review_count": 19,
+      "followers": null,
+      "observed_date": "2026-12-07",
+      "url": "https://www.google.com/maps/search/La+Olla+Bistro+Kanditheemu+Maldives"
+    },
+    {
+      "platform": "Facebook",
+      "rating": null,
+      "review_count": 2,
+      "followers": 226,
+      "observed_date": "2026-12-07",
+      "url": "https://www.facebook.com/people/La-Olla-Bistro/100083517364668/?mibextid=LQQJ4d"
+    },
+    {
+      "platform": "Instagram (@laolla.mv)",
+      "rating": null,
+      "review_count": null,
+      "followers": null,
+      "observed_date": "2026-12-07",
+      "url": "https://www.instagram.com/laolla.mv/"
+    }
+  ],
+  "sources": [
+    {
+      "id": 1,
+      "title": "La Olla Bistro — Google Maps Listing, Reviews & Photos",
+      "url": "https://www.google.com/maps/search/La+Olla+Bistro+Kanditheemu+Maldives",
+      "type": "review_platform",
+      "accessed": "2026-12-07",
+      "notes": "4.6 stars (19 reviews: 13x5, 4x4, 2x3). Hours 7am-12am, phone 989-3949, address Al Khatheeb Alifulhu Magu, Kanditheemu 03010. Unclaimed listing."
+    },
+    {
+      "id": 2,
+      "title": "La Olla Bistro — Official Facebook Page",
+      "url": "https://www.facebook.com/people/La-Olla-Bistro/100083517364668/?mibextid=LQQJ4d",
+      "type": "social",
+      "accessed": "2026-12-07",
+      "notes": "226 followers, created 30 June 2022, phone 989-3949, email laolla.kanditheemu@gmail.com, active promo posts up to 24 Jan 2026."
+    },
+    {
+      "id": 3,
+      "title": "Visit Kanditheemu — La Olla Cafe Directory Listing",
+      "url": "https://www.visitkanditheemu.com/dining/la-olla-cafe/",
+      "type": "directory",
+      "accessed": "2026-12-07",
+      "notes": "Lists alternate phone +960 765-5678, emails eat@laolla.mv / reserve@laolla.mv, hours 11am-11pm/11:30pm, 30-seat open-air terrace, Mediterranean-island fusion description."
+    },
+    {
+      "id": 4,
+      "title": "laolla.mv — Domain Resolution Check",
+      "url": "https://laolla.mv/",
+      "type": "official",
+      "accessed": "2026-12-07",
+      "notes": "ERR_NAME_NOT_RESOLVED — no live official website exists."
+    },
+    {
+      "id": 5,
+      "title": "Instagram @laolla.mv Check",
+      "url": "https://www.instagram.com/laolla.mv/",
+      "type": "social",
+      "accessed": "2026-12-07",
+      "notes": "Page unavailable / broken or removed as of 2026-12-07."
+    },
+    {
+      "id": 6,
+      "title": "Visit Kanditheemu — Dining Directory (Competitors)",
+      "url": "https://www.visitkanditheemu.com/dining/",
+      "type": "competitor",
+      "accessed": "2026-12-07",
+      "notes": "Lists Coffee Table, Ofi Cafe, Sol View, Kary's, and Gardens Kanditheemu."
+    },
+    {
+      "id": 7,
+      "title": "Evendo — La Olla Bistro Kanditheemu",
+      "url": "https://www.evendo.com",
+      "type": "directory",
+      "accessed": "2026-12-07",
+      "notes": "Secondary directory listing showing 7am-12am hours and 989-3949 phone."
+    },
+    {
+      "id": 8,
+      "title": "Visit Kanditheemu — Island Overview, Tourism & Transport",
+      "url": "https://www.visitkanditheemu.com",
+      "type": "directory",
+      "accessed": "2026-12-07",
+      "notes": "Local context on Kanditheemu (Shaviyani Atoll): Thaana script heritage, Bolikattafulhi surf break, mangroves, guesthouses, domestic flights (FND/IFU/HAQ) + speedboat & MTCC ferry."
+    }
+  ]
+}

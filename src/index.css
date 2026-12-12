@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Anton", "Barlow Condensed", sans-serif;
+  --font-condensed: "Barlow Condensed", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --color-terracotta: #A44B2F;
+  --color-terracotta-deep: #5E2212;
+  --color-sage: #5C8A60;
+  --color-sage-deep: #233B26;
+  --color-cocoa: #3A2218;
+  --color-cocoa-deep: #160C09;
+  --color-cream: #FAF4EC;
+  --color-amber: #C8741E;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #160C09;
+    color: #FAF4EC;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.font-condensed {
+  font-family: var(--font-condensed);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle film grain overlay for editorial depth */
+.bg-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Mobile-safe lightweight dish & garnish shadows (prevents iOS/Android GPU OOM) */
+.dish-shadow {
+  filter: drop-shadow(0 14px 16px rgba(10, 4, 2, 0.4));
+}
+
+@media (min-width: 768px) {
+  .dish-shadow {
+    filter: drop-shadow(0 26px 30px rgba(10, 4, 2, 0.48));
+  }
+}
+
+.garnish-shadow {
+  /* No expensive blur filter on mobile GPUs; crisp shadow on desktop only */
+}
+
+@media (min-width: 768px) {
+  .garnish-shadow {
+    filter: drop-shadow(0 12px 14px rgba(10, 4, 2, 0.36));
+  }
+}
+
+/* Hide scrollbars cleanly for horizontal pills */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Lightweight GPU-only ambient float (avoids JS animation loop churn on fast scroll) */
+@keyframes hero-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.animate-hero-float {
+  animation: hero-float 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
