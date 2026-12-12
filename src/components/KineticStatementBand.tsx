@@ -1,7 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, useSpring } from 'motion/react';
 import { CUSTOMER_QUOTES } from '../data/heroSlides';
-import { Icons8Icon } from './Icons8Icon';
 
 export const KineticStatementBand: React.FC = () => {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -146,8 +145,7 @@ export const KineticStatementBand: React.FC = () => {
       {/* Verified Rating Pill + Customer Quotes Strip (Moved down below the aesthetic stage) */}
       <div className="relative z-20 max-w-[1200px] mx-auto px-5 md:px-10 pb-20 md:pb-28 -mt-4">
         <div className="flex justify-center mb-8">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#160C09] text-[#FAF4EC] text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.16em] shadow-md">
-            <Icons8Icon name="star" color="E5A93C" size={14} />
+          <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#160C09] text-[#FAF4EC] text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.16em] shadow-md">
             <span>4.6★ Google Maps · 19 Reviews · Kanditheemu</span>
           </div>
         </div>
