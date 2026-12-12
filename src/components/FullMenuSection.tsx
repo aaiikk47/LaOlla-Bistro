@@ -1,14 +1,18 @@
 import React, { useState, useMemo } from 'react';
 import { MENU_CATEGORIES, MENU_ITEMS, MenuCategory, MenuItem } from '../data/menu';
+import { CartEntry } from './OrderDrawer';
 import { Icons8Icon } from './Icons8Icon';
 
 interface FullMenuSectionProps {
+  cart: CartEntry[];
   onAddToCart: (item: MenuItem, portion?: '1 PAX' | '2 PAX') => void;
 }
 
-export const FullMenuSection: React.FC<FullMenuSectionProps> = ({ onAddToCart }) => {
+export const FullMenuSection: React.FC<FullMenuSectionProps> = ({ cart, onAddToCart }) => {
   const [selectedCategory, setSelectedCategory] = useState<MenuCategory | 'All'>('Burgers & Pizza');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const getQty = (key: string) => cart.find((c) => c.key === key)?.qty ?? 0;
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -146,37 +150,64 @@ export const FullMenuSection: React.FC<FullMenuSectionProps> = ({ onAddToCart })
                 {/* Action Row */}
                 {item.secondaryPrice ? (
                   <div className="flex items-center gap-2 pt-2 border-t border-[#160C09]/6">
-                    <button
-                      type="button"
-                      onClick={() => onAddToCart(item, '1 PAX')}
-                      className="flex-1 flex items-center justify-between px-3 py-2 rounded-xl bg-[#FAF4EC] hover:bg-[#A44B2F] hover:text-[#FAF4EC] text-xs font-extrabold transition-colors active:scale-[0.97] cursor-pointer"
-                    >
-                      <span>
-                        {item.primaryLabel} · MVR {item.price}
-                      </span>
-                      <Icons8Icon name="plus" color="A44B2F" size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onAddToCart(item, '2 PAX')}
-                      className="flex-1 flex items-center justify-between px-3 py-2 rounded-xl bg-[#FAF4EC] hover:bg-[#A44B2F] hover:text-[#FAF4EC] text-xs font-extrabold transition-colors active:scale-[0.97] cursor-pointer"
-                    >
-                      <span>
-                        {item.secondaryLabel} · MVR {item.secondaryPrice}
-                      </span>
-                      <Icons8Icon name="plus" color="A44B2F" size={14} />
-                    </button>
+                    {(() => {
+                      const q1 = getQty(`${item.id}-1 PAX`);
+                      const q2 = getQty(`${item.id}-2 PAX`);
+                      return (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => onAddToCart(item, '1 PAX')}
+                            className={`flex-1 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-extrabold transition-colors active:scale-[0.97] cursor-pointer ${
+                              q1 > 0
+                                ? 'bg-[#A44B2F] text-[#FAF4EC]'
+                                : 'bg-[#FAF4EC] hover:bg-[#EEDCC5] text-[#160C09]'
+                            }`}
+                          >
+                            <span>
+                              {item.primaryLabel} · MVR {item.price}
+                              {q1 > 0 ? ` (${q1})` : ''}
+                            </span>
+                            <Icons8Icon name="plus" color={q1 > 0 ? 'FAF4EC' : 'A44B2F'} size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onAddToCart(item, '2 PAX')}
+                            className={`flex-1 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-extrabold transition-colors active:scale-[0.97] cursor-pointer ${
+                              q2 > 0
+                                ? 'bg-[#A44B2F] text-[#FAF4EC]'
+                                : 'bg-[#FAF4EC] hover:bg-[#EEDCC5] text-[#160C09]'
+                            }`}
+                          >
+                            <span>
+                              {item.secondaryLabel} · MVR {item.secondaryPrice}
+                              {q2 > 0 ? ` (${q2})` : ''}
+                            </span>
+                            <Icons8Icon name="plus" color={q2 > 0 ? 'FAF4EC' : 'A44B2F'} size={14} />
+                          </button>
+                        </>
+                      );
+                    })()}
                   </div>
                 ) : (
                   <div className="flex items-center justify-end pt-2 border-t border-[#160C09]/6">
-                    <button
-                      type="button"
-                      onClick={() => onAddToCart(item)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FAF4EC] hover:bg-[#EEDCC5] text-xs font-extrabold text-[#160C09] transition-colors active:scale-[0.97] cursor-pointer"
-                    >
-                      <Icons8Icon name="plus" color="160C09" size={14} />
-                      <span>Add to order</span>
-                    </button>
+                    {(() => {
+                      const q = getQty(item.id);
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => onAddToCart(item)}
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold transition-colors active:scale-[0.97] cursor-pointer ${
+                            q > 0
+                              ? 'bg-[#A44B2F] text-[#FAF4EC] hover:bg-[#8E3B21]'
+                              : 'bg-[#FAF4EC] hover:bg-[#EEDCC5] text-[#160C09]'
+                          }`}
+                        >
+                          <Icons8Icon name="plus" color={q > 0 ? 'FAF4EC' : '160C09'} size={14} />
+                          <span>{q > 0 ? `Added (${q})` : 'Add to order'}</span>
+                        </button>
+                      );
+                    })()}
                   </div>
                 )}
               </div>

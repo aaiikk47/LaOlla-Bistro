@@ -74,11 +74,19 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
 
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-3">
               {items.length === 0 ? (
-                <div className="py-16 text-center">
+                <div className="py-16 text-center flex flex-col items-center">
                   <p className="text-base font-bold text-[#160C09]">Your order bag is empty.</p>
-                  <p className="text-xs text-[#160C09]/60 mt-1">
-                    Tap &ldquo;Add To Order&rdquo; on any hero dish, combo, or menu item.
+                  <p className="text-xs text-[#160C09]/60 mt-1 max-w-[24ch]">
+                    Add your favorite dishes, kottu, pizzas, or cold drinks from our menu.
                   </p>
+                  <a
+                    href="#menu"
+                    onClick={onClose}
+                    className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#A44B2F] hover:bg-[#8E3B21] text-[#FAF4EC] text-xs font-extrabold shadow-md active:scale-[0.97] transition-colors"
+                  >
+                    <span>Browse Menu</span>
+                    <Icons8Icon name="forward" color="FAF4EC" size={13} />
+                  </a>
                 </div>
               ) : (
                 items.map((item) => (

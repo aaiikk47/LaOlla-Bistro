@@ -13,26 +13,31 @@ export default function App() {
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const addItem = useCallback((item: MenuItem, portion?: '1 PAX' | '2 PAX') => {
-    const isTwoPax = portion === '2 PAX' && item.secondaryPrice !== undefined;
-    const key = portion ? `${item.id}-${portion}` : item.id;
-    const label = portion ? `${item.name} (${portion})` : item.name;
-    const price = isTwoPax ? item.secondaryPrice! : item.price;
+  const addItem = useCallback(
+    (item: MenuItem, portion?: '1 PAX' | '2 PAX', openDrawer = false) => {
+      const isTwoPax = portion === '2 PAX' && item.secondaryPrice !== undefined;
+      const key = portion ? `${item.id}-${portion}` : item.id;
+      const label = portion ? `${item.name} (${portion})` : item.name;
+      const price = isTwoPax ? item.secondaryPrice! : item.price;
 
-    setCart((prev) => {
-      const existing = prev.find((e) => e.key === key);
-      if (existing) {
-        return prev.map((e) => (e.key === key ? { ...e, qty: e.qty + 1 } : e));
+      setCart((prev) => {
+        const existing = prev.find((e) => e.key === key);
+        if (existing) {
+          return prev.map((e) => (e.key === key ? { ...e, qty: e.qty + 1 } : e));
+        }
+        return [...prev, { key, name: label, price, qty: 1 }];
+      });
+      if (openDrawer) {
+        setDrawerOpen(true);
       }
-      return [...prev, { key, name: label, price, qty: 1 }];
-    });
-    setDrawerOpen(true);
-  }, []);
+    },
+    []
+  );
 
   const handleQuickOrderById = useCallback(
     (menuId: string) => {
       const found = MENU_ITEMS.find((m) => m.id === menuId);
-      if (found) addItem(found);
+      if (found) addItem(found, undefined, true);
       else setDrawerOpen(true);
     },
     [addItem]
@@ -56,7 +61,7 @@ export default function App() {
         <HeroStage onQuickOrder={handleQuickOrderById} />
         <CombosSection onOrderCombo={handleQuickOrderById} />
         <KineticStatementBand />
-        <FullMenuSection onAddToCart={addItem} />
+        <FullMenuSection cart={cart} onAddToCart={addItem} />
         <VisitUsSection />
       </main>
 
