@@ -415,9 +415,9 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
         </div>
 
         {/* BOTTOM HUD BAR: Slide Counter, Circular Thumbnail Dock & Clear Scroll Prompt */}
-        <div className="relative z-20 shrink-0 w-full max-w-[1440px] mx-auto px-4 sm:px-5 md:px-10 pb-3.5 sm:pb-5 md:pb-6 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4">
+        <div className="relative z-20 shrink-0 w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 pb-3.5 sm:pb-5 md:pb-6 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
           {/* Counter + Intuitive Scroll/Swipe Prompt */}
-          <div className="flex items-center justify-between sm:justify-start w-full sm:w-auto gap-2 sm:min-w-[230px]">
+          <div className="flex items-center justify-between lg:justify-start w-full lg:w-auto gap-3">
             <div className="flex items-center gap-2">
               <span className="font-display text-xl sm:text-2xl md:text-3xl text-[#FAF4EC] tabular-nums leading-none">
                 {slide.indexLabel}
@@ -434,7 +434,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FAF4EC]/85">
+            <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FAF4EC]/85 whitespace-nowrap shrink-0">
               <span>
                 {activeIndex < HERO_SLIDES.length - 1
                   ? 'Swipe or scroll'
@@ -454,7 +454,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
           <div
             role="tablist"
             aria-label="Signature dishes"
-            className="flex items-center justify-center gap-2 sm:gap-3 bg-[#160C09]/40 backdrop-blur-md border border-[#FAF4EC]/15 rounded-full px-2.5 py-1.5 sm:py-2 shadow-xl max-w-full"
+            className="flex items-center justify-self-center justify-center gap-2 sm:gap-3 bg-[#160C09]/40 backdrop-blur-md border border-[#FAF4EC]/15 rounded-full px-2.5 py-1.5 sm:py-2 shadow-xl max-w-full"
           >
             {HERO_SLIDES.map((item, idx) => {
               const isActive = idx === activeIndex;
@@ -481,8 +481,8 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
             })}
           </div>
 
-          {/* Right Spacer to Keep Thumbnail Dock Centered on Desktop/Tablet */}
-          <div className="hidden sm:block sm:min-w-[230px]" aria-hidden="true" />
+          {/* Right Spacer on Desktop */}
+          <div className="hidden lg:block" aria-hidden="true" />
         </div>
       </div>
     </section>

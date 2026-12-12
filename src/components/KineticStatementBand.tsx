@@ -160,7 +160,9 @@ export const KineticStatementBand: React.FC = () => {
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ type: 'spring', stiffness: 280, damping: 24, delay: idx * 0.06 }}
-              className="rounded-2xl bg-[#FAF4EC] border border-[#160C09]/10 p-6 shadow-md flex flex-col justify-between"
+              className={`rounded-2xl bg-[#FAF4EC] border border-[#160C09]/10 p-6 shadow-md flex flex-col justify-between ${
+                idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
+              }`}
             >
               <p className="text-base md:text-lg font-extrabold text-[#160C09] leading-snug mb-4">
                 &ldquo;{q.quote}&rdquo;

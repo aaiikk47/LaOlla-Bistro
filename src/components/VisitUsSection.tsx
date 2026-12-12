@@ -88,28 +88,28 @@ export const VisitUsSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Right: Authentic Kanditheemu Courtyard Photo Collage */}
-        <div className="lg:col-span-6 grid grid-cols-2 gap-4 h-[380px] sm:h-[460px] lg:h-[520px]">
-          <div className="rounded-3xl overflow-hidden h-full shadow-2xl border border-[#FAF4EC]/15">
+        {/* Right: Authentic Kanditheemu Courtyard Photo Collage (1 long portrait + 2 stacked short portraits) */}
+        <div className="lg:col-span-6 grid grid-cols-2 gap-3 sm:gap-4 h-[380px] sm:h-[460px] lg:h-[520px]">
+          <div className="rounded-3xl overflow-hidden h-full min-h-0 shadow-2xl border border-[#FAF4EC]/15">
             <img
               src="/images/brand/signage.jpg"
               alt="La Olla Bistro warm-lit storefront signage in Kanditheemu"
-              className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+              className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
             />
           </div>
-          <div className="grid grid-rows-2 gap-4 h-full">
-            <div className="rounded-3xl overflow-hidden h-full shadow-2xl border border-[#FAF4EC]/15">
+          <div className="grid grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-3 sm:gap-4 h-full min-h-0">
+            <div className="rounded-3xl overflow-hidden h-full min-h-0 shadow-2xl border border-[#FAF4EC]/15">
               <img
                 src="/images/brand/courtyard.jpg"
                 alt="Shaded outdoor courtyard seating at La Olla Bistro"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
               />
             </div>
-            <div className="rounded-3xl overflow-hidden h-full shadow-2xl border border-[#FAF4EC]/15">
+            <div className="rounded-3xl overflow-hidden h-full min-h-0 shadow-2xl border border-[#FAF4EC]/15">
               <img
                 src="/images/brand/garden.jpg"
                 alt="Relaxed garden tables under the trees"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
               />
             </div>
           </div>

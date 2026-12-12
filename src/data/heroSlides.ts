@@ -50,7 +50,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/tomato.webp',
         alt: 'Fresh tomato slice',
-        className: 'w-12 sm:w-20 md:w-28 top-[12%] left-[4%] sm:top-[16%] sm:left-[27%]',
+        className: 'w-12 sm:w-16 lg:w-28 top-[12%] left-[4%] lg:top-[16%] lg:left-[27%]',
         initialX: -50,
         initialY: -40,
         rotate: -24,
@@ -61,7 +61,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/fry.webp',
         alt: 'Crispy golden fry',
-        className: 'w-14 sm:w-24 md:w-32 top-[33%] left-[4%] sm:top-auto sm:bottom-[20%] sm:left-[25%]',
+        className: 'w-14 sm:w-20 lg:w-32 top-[33%] left-[4%] lg:top-auto lg:bottom-[20%] lg:left-[25%]',
         initialX: -60,
         initialY: 50,
         rotate: 32,
@@ -72,7 +72,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/onion.webp',
         alt: 'Red onion ring',
-        className: 'w-11 sm:w-16 md:w-24 top-[13%] right-[5%] sm:top-[18%] sm:right-[24%]',
+        className: 'w-11 sm:w-15 lg:w-24 top-[13%] right-[5%] lg:top-[18%] lg:right-[24%]',
         initialX: 60,
         initialY: -35,
         rotate: 18,
@@ -83,7 +83,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/chili.webp',
         alt: 'Fresh red chili',
-        className: 'w-11 sm:w-16 md:w-24 top-[34%] right-[4%] sm:top-auto sm:bottom-[22%] sm:right-[24%]',
+        className: 'w-11 sm:w-15 lg:w-24 top-[34%] right-[4%] lg:top-auto lg:bottom-[22%] lg:right-[24%]',
         initialX: 55,
         initialY: 45,
         rotate: -38,
@@ -114,7 +114,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/chili.webp',
         alt: 'Red chili pepper',
-        className: 'w-11 sm:w-18 md:w-24 top-[12%] left-[4%] sm:top-[17%] sm:left-[28%]',
+        className: 'w-11 sm:w-16 lg:w-24 top-[12%] left-[4%] lg:top-[17%] lg:left-[28%]',
         initialX: -45,
         initialY: -50,
         rotate: 22,
@@ -125,7 +125,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/onion.webp',
         alt: 'Red onion ring',
-        className: 'w-12 sm:w-20 md:w-28 top-[33%] left-[4%] sm:top-auto sm:bottom-[22%] sm:left-[26%]',
+        className: 'w-12 sm:w-18 lg:w-28 top-[33%] left-[4%] lg:top-auto lg:bottom-[22%] lg:left-[26%]',
         initialX: -55,
         initialY: 40,
         rotate: -15,
@@ -136,7 +136,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/cilantro.webp',
         alt: 'Fresh cilantro',
-        className: 'w-12 sm:w-18 md:w-24 top-[12%] right-[4%] sm:top-[16%] sm:right-[25%]',
+        className: 'w-12 sm:w-16 lg:w-24 top-[12%] right-[4%] lg:top-[16%] lg:right-[25%]',
         initialX: 50,
         initialY: -45,
         rotate: 35,
@@ -147,7 +147,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/lime.webp',
         alt: 'Fresh lime wedge',
-        className: 'w-12 sm:w-18 md:w-24 top-[34%] right-[4%] sm:top-auto sm:bottom-[20%] sm:right-[26%]',
+        className: 'w-12 sm:w-16 lg:w-24 top-[34%] right-[4%] lg:top-auto lg:bottom-[20%] lg:right-[26%]',
         initialX: 60,
         initialY: 40,
         rotate: -28,
@@ -178,7 +178,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/cilantro.webp',
         alt: 'Fresh coriander leaf',
-        className: 'w-12 sm:w-20 md:w-26 top-[12%] left-[4%] sm:top-[16%] sm:left-[27%]',
+        className: 'w-12 sm:w-16 lg:w-26 top-[12%] left-[4%] lg:top-[16%] lg:left-[27%]',
         initialX: -50,
         initialY: -35,
         rotate: -30,
@@ -189,7 +189,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/tomato.webp',
         alt: 'Ripe tomato slice',
-        className: 'w-12 sm:w-20 md:w-26 top-[34%] left-[4%] sm:top-auto sm:bottom-[20%] sm:left-[25%]',
+        className: 'w-12 sm:w-16 lg:w-26 top-[34%] left-[4%] lg:top-auto lg:bottom-[20%] lg:left-[25%]',
         initialX: -60,
         initialY: 45,
         rotate: 20,
@@ -200,7 +200,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/chili.webp',
         alt: 'Spice chili',
-        className: 'w-11 sm:w-16 md:w-24 top-[13%] right-[4%] sm:top-[18%] sm:right-[24%]',
+        className: 'w-11 sm:w-15 lg:w-24 top-[13%] right-[4%] lg:top-[18%] lg:right-[24%]',
         initialX: 55,
         initialY: -40,
         rotate: 42,
@@ -211,7 +211,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/onion.webp',
         alt: 'Red onion',
-        className: 'w-11 sm:w-18 md:w-24 top-[34%] right-[4%] sm:top-auto sm:bottom-[22%] sm:right-[25%]',
+        className: 'w-11 sm:w-16 lg:w-24 top-[34%] right-[4%] lg:top-auto lg:bottom-[22%] lg:right-[25%]',
         initialX: 50,
         initialY: 50,
         rotate: -18,
@@ -242,7 +242,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/mint.webp',
         alt: 'Fresh herb leaf',
-        className: 'w-12 sm:w-20 md:w-26 top-[12%] left-[4%] sm:top-[17%] sm:left-[26%]',
+        className: 'w-12 sm:w-16 lg:w-26 top-[12%] left-[4%] lg:top-[17%] lg:left-[26%]',
         initialX: -45,
         initialY: -45,
         rotate: -20,
@@ -253,7 +253,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/tomato.webp',
         alt: 'Tomato slice',
-        className: 'w-12 sm:w-20 md:w-28 top-[34%] left-[4%] sm:top-auto sm:bottom-[20%] sm:left-[26%]',
+        className: 'w-12 sm:w-18 lg:w-28 top-[34%] left-[4%] lg:top-auto lg:bottom-[20%] lg:left-[26%]',
         initialX: -55,
         initialY: 40,
         rotate: 25,
@@ -264,7 +264,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/onion.webp',
         alt: 'Red onion ring',
-        className: 'w-11 sm:w-18 md:w-24 top-[13%] right-[4%] sm:top-[17%] sm:right-[24%]',
+        className: 'w-11 sm:w-16 lg:w-24 top-[13%] right-[4%] lg:top-[17%] lg:right-[24%]',
         initialX: 55,
         initialY: -30,
         rotate: -35,
@@ -275,7 +275,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/chili.webp',
         alt: 'Chili pepper',
-        className: 'w-11 sm:w-16 md:w-22 top-[34%] right-[4%] sm:top-auto sm:bottom-[22%] sm:right-[25%]',
+        className: 'w-11 sm:w-15 lg:w-22 top-[34%] right-[4%] lg:top-auto lg:bottom-[22%] lg:right-[25%]',
         initialX: 50,
         initialY: 45,
         rotate: 28,
@@ -306,7 +306,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/ice.webp',
         alt: 'Crystal ice cube',
-        className: 'w-11 sm:w-16 md:w-24 top-[12%] left-[4%] sm:top-[16%] sm:left-[27%]',
+        className: 'w-11 sm:w-15 lg:w-24 top-[12%] left-[4%] lg:top-[16%] lg:left-[27%]',
         initialX: -50,
         initialY: -45,
         rotate: -18,
@@ -317,7 +317,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/mint.webp',
         alt: 'Fresh mint sprig',
-        className: 'w-12 sm:w-20 md:w-26 top-[34%] left-[4%] sm:top-auto sm:bottom-[20%] sm:left-[25%]',
+        className: 'w-12 sm:w-17 lg:w-26 top-[34%] left-[4%] lg:top-auto lg:bottom-[20%] lg:left-[25%]',
         initialX: -55,
         initialY: 40,
         rotate: 22,
@@ -328,7 +328,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/lime.webp',
         alt: 'Fresh lime wedge',
-        className: 'w-12 sm:w-18 md:w-24 top-[12%] right-[4%] sm:top-[17%] sm:right-[24%]',
+        className: 'w-12 sm:w-16 lg:w-24 top-[12%] right-[4%] lg:top-[17%] lg:right-[24%]',
         initialX: 55,
         initialY: -40,
         rotate: 30,
@@ -339,7 +339,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       {
         src: '/images/garnish/chocolate.webp',
         alt: 'Dark chocolate chunk',
-        className: 'w-11 sm:w-16 md:w-22 top-[34%] right-[4%] sm:top-auto sm:bottom-[22%] sm:right-[25%]',
+        className: 'w-11 sm:w-15 lg:w-22 top-[34%] right-[4%] lg:top-auto lg:bottom-[22%] lg:right-[25%]',
         initialX: 50,
         initialY: 45,
         rotate: -26,
