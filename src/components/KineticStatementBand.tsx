@@ -49,9 +49,9 @@ export const KineticStatementBand: React.FC = () => {
 
   return (
     <section className="relative bg-[#F3E2C6] text-[#160C09]">
-      {/* PURE AESTHETIC STICKY KINETIC STAGE (Brisk Scroll Scrub) */}
-      <div ref={stageRef} className="relative h-[130vh]">
-        <div className="sticky top-0 h-[100dvh] w-full overflow-hidden flex flex-col items-center justify-center px-5">
+      {/* PURE AESTHETIC STICKY KINETIC STAGE (Brisk Scroll Scrub, stable svh prevents mobile URL-bar jump) */}
+      <div ref={stageRef} style={{ overflowAnchor: 'none' }} className="relative h-[130svh]">
+        <div className="sticky top-0 h-[100svh] w-full overflow-hidden flex flex-col items-center justify-center px-5">
           {/* Subtle dot grid texture */}
           <div
             className="absolute inset-0 opacity-[0.06] pointer-events-none"

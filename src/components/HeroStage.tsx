@@ -14,22 +14,48 @@ interface HeroStageProps {
   onQuickOrder: (menuId: string) => void;
 }
 
+const MOBILE_AUTOPLAY_MS = 3800;
+
 export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
   const containerRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+  const [autoplayResetKey, setAutoplayResetKey] = useState(0);
   const programmaticScrollUntil = useRef<number>(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const slide = HERO_SLIDES[activeIndex];
 
-  // Scroll-driven progression across all 5 dishes (immediate, never fights thumb scroll)
+  // Track mobile (< 768px) vs tablet/desktop (>= 768px)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  // Mobile-only automatic slide switching (resets whenever user manually taps/swipes)
+  useEffect(() => {
+    if (!isMobile) return;
+    const id = window.setInterval(() => {
+      setDirection(1);
+      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, MOBILE_AUTOPLAY_MS);
+    return () => window.clearInterval(id);
+  }, [isMobile, autoplayResetKey]);
+
+  // Desktop & tablet scroll-driven progression across all 5 dishes
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end end'],
   });
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (isMobile) return;
     if (Date.now() < programmaticScrollUntil.current) return;
     const clamped = Math.max(0, Math.min(0.9999, latest));
     const nextIdx = Math.floor(clamped * HERO_SLIDES.length);
@@ -47,20 +73,24 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
   const mouseX = useSpring(rawMouseX, { stiffness: 120, damping: 24 });
   const mouseY = useSpring(rawMouseY, { stiffness: 120, damping: 24 });
 
-  const scrollToSlideBucket = useCallback((targetIndex: number) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const containerTop = window.scrollY + rect.top;
-    const maxScroll = Math.max(0, rect.height - window.innerHeight);
-    const targetProgress =
-      targetIndex === 0 ? 0 : (targetIndex + 0.35) / HERO_SLIDES.length;
-    programmaticScrollUntil.current = Date.now() + 350;
-    window.scrollTo({
-      top: containerTop + targetProgress * maxScroll,
-      behavior: 'auto',
-    });
-  }, []);
+  const scrollToSlideBucket = useCallback(
+    (targetIndex: number) => {
+      if (isMobile) return;
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const containerTop = window.scrollY + rect.top;
+      const maxScroll = Math.max(0, rect.height - window.innerHeight);
+      const targetProgress =
+        targetIndex === 0 ? 0 : (targetIndex + 0.35) / HERO_SLIDES.length;
+      programmaticScrollUntil.current = Date.now() + 350;
+      window.scrollTo({
+        top: containerTop + targetProgress * maxScroll,
+        behavior: 'auto',
+      });
+    },
+    [isMobile]
+  );
 
   const goToSlide = useCallback(
     (nextIndex: number) => {
@@ -68,24 +98,36 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
       if (normalized === activeIndex) return;
       setDirection(normalized > activeIndex ? 1 : -1);
       setActiveIndex(normalized);
-      scrollToSlideBucket(normalized);
+      if (isMobile) {
+        setAutoplayResetKey((k) => k + 1);
+      } else {
+        scrollToSlideBucket(normalized);
+      }
     },
-    [activeIndex, scrollToSlideBucket]
+    [activeIndex, isMobile, scrollToSlideBucket]
   );
 
   const nextSlide = useCallback(() => {
     const next = (activeIndex + 1) % HERO_SLIDES.length;
     setDirection(1);
     setActiveIndex(next);
-    scrollToSlideBucket(next);
-  }, [activeIndex, scrollToSlideBucket]);
+    if (isMobile) {
+      setAutoplayResetKey((k) => k + 1);
+    } else {
+      scrollToSlideBucket(next);
+    }
+  }, [activeIndex, isMobile, scrollToSlideBucket]);
 
   const prevSlide = useCallback(() => {
     const prev = (activeIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
     setDirection(-1);
     setActiveIndex(prev);
-    scrollToSlideBucket(prev);
-  }, [activeIndex, scrollToSlideBucket]);
+    if (isMobile) {
+      setAutoplayResetKey((k) => k + 1);
+    } else {
+      scrollToSlideBucket(prev);
+    }
+  }, [activeIndex, isMobile, scrollToSlideBucket]);
 
   // Keyboard arrow navigation
   useEffect(() => {
@@ -105,8 +147,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
     rawMouseY.set(ny * 20);
   };
 
-  // Angle-locked horizontal swipe: ONLY triggers when gesture is clearly horizontal (|dx| > 65 && |dx| > |dy| * 1.8)
-  // so diagonal/vertical thumb scrolling NEVER triggers unwanted horizontal slide jumps!
+  // Clean horizontal swipe for mobile manual switching (never interferes with vertical scrolling)
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length !== 1) return;
     touchStartRef.current = {
@@ -123,7 +164,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
     const dx = e.changedTouches[0].clientX - start.x;
     const dy = e.changedTouches[0].clientY - start.y;
 
-    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       if (dx < 0) nextSlide();
       else prevSlide();
     }
@@ -133,13 +174,14 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
     <section
       id="home"
       ref={containerRef}
-      className="relative h-[250dvh] w-full select-none"
+      style={{ overflowAnchor: 'none' }}
+      className="relative h-[100svh] md:h-[250svh] w-full select-none"
     >
       <div
         onMouseMove={handleMouseMove}
-        className="sticky top-0 h-[100dvh] min-h-[580px] max-h-[100dvh] w-full overflow-hidden flex flex-col justify-between"
+        className="md:sticky md:top-0 h-[100svh] min-h-[560px] max-h-[100svh] w-full overflow-hidden flex flex-col justify-between relative"
       >
-        {/* Dynamic Flavor-Matched Full-Bleed Background (Non-blocking instant cut) */}
+        {/* Dynamic Flavor-Matched Full-Bleed Background */}
         <AnimatePresence mode="sync" initial={false}>
           <motion.div
             key={slide.id + '-bg'}
@@ -156,7 +198,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
         <div className="absolute inset-0 z-[1] bg-grain opacity-40 pointer-events-none" />
         <div className="absolute inset-0 z-[1] bg-[radial-gradient(circle_at_center,transparent_35%,rgba(10,4,2,0.42)_100%)] pointer-events-none" />
 
-        {/* LAYER 1 (BACK): Giant Low-Opacity Condensed Watermark Typography (Non-blocking) */}
+        {/* LAYER 1 (BACK): Giant Low-Opacity Condensed Watermark Typography */}
         <div className="absolute inset-0 z-[2] flex items-center justify-center pointer-events-none overflow-hidden">
           <AnimatePresence mode="sync" initial={false} custom={direction}>
             <motion.span
@@ -178,7 +220,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
           </AnimatePresence>
         </div>
 
-        {/* LAYER 3 (FRONT-AROUND): Floating Parallax Cutout Garnishes (Non-blocking) */}
+        {/* LAYER 3 (FRONT-AROUND): Floating Parallax Cutout Garnishes */}
         <div className="absolute inset-0 z-[6] pointer-events-none overflow-hidden">
           <AnimatePresence mode="sync" initial={false}>
             <motion.div
@@ -224,7 +266,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
           </AnimatePresence>
         </div>
 
-        {/* MAIN 3-COLUMN HUD STAGE (Native vertical scroll + angle-locked horizontal swipe) */}
+        {/* MAIN 3-COLUMN HUD STAGE */}
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -296,8 +338,8 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
             </AnimatePresence>
           </div>
 
-          {/* CENTER COLUMN (LAYER 2): Hero Transparent PNG/WebP Dish Cutout (Non-blocking Whip-Snap) */}
-          <div className="lg:col-span-5 order-1 lg:order-2 relative flex items-center justify-center h-[28dvh] sm:h-[34dvh] lg:h-[56dvh] min-h-[175px]">
+          {/* CENTER COLUMN (LAYER 2): Hero Transparent WebP Dish Cutout */}
+          <div className="lg:col-span-5 order-1 lg:order-2 relative flex items-center justify-center h-[28svh] sm:h-[34svh] lg:h-[56svh] min-h-[175px]">
             <AnimatePresence mode="sync" initial={false} custom={direction}>
               <motion.div
                 key={slide.id + '-dish'}
@@ -391,32 +433,9 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
           </div>
         </div>
 
-        {/* Subtle Right-Edge Vertical Step Rail (Signals vertical scroll progression at a glance) */}
-        <div
-          aria-hidden="true"
-          className="absolute right-2.5 sm:right-5 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1.5"
-        >
-          {HERO_SLIDES.map((item, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={item.id + '-rail'}
-                type="button"
-                tabIndex={-1}
-                onClick={() => goToSlide(idx)}
-                className={`w-1.5 rounded-full transition-all duration-200 cursor-pointer ${
-                  isActive
-                    ? 'h-6 bg-[#FAF4EC] shadow-sm'
-                    : 'h-1.5 bg-[#FAF4EC]/35 hover:bg-[#FAF4EC]/65'
-                }`}
-              />
-            );
-          })}
-        </div>
-
-        {/* BOTTOM HUD BAR: Slide Counter, Circular Thumbnail Dock & Clear Scroll Prompt */}
+        {/* BOTTOM HUD BAR: Slide Counter, Circular Thumbnail Dock & Scroll Cue */}
         <div className="relative z-20 shrink-0 w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 pb-3.5 sm:pb-5 md:pb-6 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
-          {/* Counter + Intuitive Scroll/Swipe Prompt */}
+          {/* Counter + Scroll/Swipe Cue */}
           <div className="flex items-center justify-between lg:justify-start w-full lg:w-auto gap-3">
             <div className="flex items-center gap-2">
               <span className="font-display text-xl sm:text-2xl md:text-3xl text-[#FAF4EC] tabular-nums leading-none">
@@ -436,7 +455,9 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
 
             <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FAF4EC]/85 whitespace-nowrap shrink-0">
               <span>
-                {activeIndex < HERO_SLIDES.length - 1
+                {isMobile
+                  ? 'Swipe · Scroll for menu'
+                  : activeIndex < HERO_SLIDES.length - 1
                   ? 'Swipe or scroll'
                   : 'Scroll for menu'}
               </span>
