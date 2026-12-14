@@ -78,7 +78,7 @@ export default function App() {
   const cartTotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
 
   return (
-    <div className="min-h-screen bg-[#160C09] text-[#FAF4EC]">
+    <div className="min-h-[100svh] bg-[#160C09] text-[#FAF4EC]">
       <Navbar cartCount={cartCount} onOpenCart={() => setDrawerOpen(true)} />
 
       <main>

@@ -20,11 +20,13 @@
     font-family: var(--font-sans);
     background-color: #160C09;
     color: #FAF4EC;
+    overscroll-behavior-y: none;
   }
 
   body {
     overflow-x: clip;
     overflow-anchor: none;
+    overscroll-behavior-y: none;
   }
 }
 

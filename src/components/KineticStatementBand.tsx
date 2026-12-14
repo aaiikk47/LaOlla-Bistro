@@ -25,25 +25,25 @@ export const KineticStatementBand: React.FC = () => {
   const scrollHintOpacity = useTransform(smoothProgress, [0, 0.25, 0.65, 0.85], [0, 0.75, 0.75, 0]);
 
   // Sweeping floating food cutouts across the pure aesthetic stage
-  const drinksY = useTransform(smoothProgress, [0, 1], ['30vh', '-30vh']);
+  const drinksY = useTransform(smoothProgress, [0, 1], ['30svh', '-30svh']);
   const drinksX = useTransform(smoothProgress, [0, 1], ['-10vw', '6vw']);
   const drinksRotate = useTransform(smoothProgress, [0, 1], [-24, 18]);
 
-  const pizzaY = useTransform(smoothProgress, [0, 1], ['-28vh', '28vh']);
+  const pizzaY = useTransform(smoothProgress, [0, 1], ['-28svh', '28svh']);
   const pizzaX = useTransform(smoothProgress, [0, 1], ['10vw', '-8vw']);
   const pizzaRotate = useTransform(smoothProgress, [0, 1], [26, -20]);
 
-  const burgerY = useTransform(smoothProgress, [0, 1], ['36vh', '-36vh']);
+  const burgerY = useTransform(smoothProgress, [0, 1], ['36svh', '-36svh']);
   const burgerRotate = useTransform(smoothProgress, [0, 1], [16, -22]);
 
-  const tomatoY = useTransform(smoothProgress, [0, 1], ['-20vh', '24vh']);
+  const tomatoY = useTransform(smoothProgress, [0, 1], ['-20svh', '24svh']);
   const tomatoRotate = useTransform(smoothProgress, [0, 1], [-32, 36]);
 
-  const mintY = useTransform(smoothProgress, [0, 1], ['24vh', '-24vh']);
+  const mintY = useTransform(smoothProgress, [0, 1], ['24svh', '-24svh']);
   const mintRotate = useTransform(smoothProgress, [0, 1], [28, -36]);
 
   const fryX = useTransform(smoothProgress, [0, 1], ['-18vw', '20vw']);
-  const fryY = useTransform(smoothProgress, [0, 1], ['16vh', '-12vh']);
+  const fryY = useTransform(smoothProgress, [0, 1], ['16svh', '-12svh']);
   const fryRotate = useTransform(smoothProgress, [0, 1], [-36, 26]);
 
   return (
