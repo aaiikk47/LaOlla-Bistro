@@ -29,20 +29,23 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
 
   const slide = HERO_SLIDES[activeIndex];
 
-  // Preload & decode all hero dishes and garnishes once on mount so scroll transitions never jank
+  // Preload & decode Slides 2-5 after Slide 1 paints so initial load has zero bandwidth contention
   useEffect(() => {
-    const urls = new Set<string>();
-    HERO_SLIDES.forEach((s) => {
-      urls.add(s.heroImage);
-      s.garnishes.forEach((g) => urls.add(g.src));
-    });
-    urls.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-      if (typeof img.decode === 'function') {
-        img.decode().catch(() => {});
-      }
-    });
+    const timer = window.setTimeout(() => {
+      const urls = new Set<string>();
+      HERO_SLIDES.slice(1).forEach((s) => {
+        urls.add(s.heroImage);
+        s.garnishes.forEach((g) => urls.add(g.src));
+      });
+      urls.forEach((src) => {
+        const img = new Image();
+        img.src = src;
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+      });
+    }, 150);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Track mobile (< 768px) vs tablet/desktop (>= 768px)
