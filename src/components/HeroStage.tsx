@@ -435,8 +435,17 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onQuickOrder }) => {
               </div>
             </div>
 
-            <div className="inline-flex items-center text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FAF4EC]/85 whitespace-nowrap shrink-0">
-              <span>{isMobile ? 'Swipe' : 'Scroll'}</span>
+            <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FAF4EC]/85 whitespace-nowrap shrink-0">
+              <span>{isMobile ? 'Swipe / Scroll' : 'Scroll'}</span>
+              {isMobile && (
+                <motion.span
+                  animate={{ y: [0, 3, 0] }}
+                  transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}
+                  className="inline-flex items-center justify-center rotate-90"
+                >
+                  <Icons8Icon name="forward" color="FAF4EC" size={11} />
+                </motion.span>
+              )}
             </div>
           </div>
 
